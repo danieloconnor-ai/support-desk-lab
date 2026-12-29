@@ -1,0 +1,49 @@
+{
+  "ci": [
+    "python3",
+    "-B",
+    "ci.py"
+  ],
+  "unit": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "tests.test_domain"
+  ],
+  "integration": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "tests.test_store"
+  ],
+  "e2e": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "tests.test_journey"
+  ],
+  "performance": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "tests.test_performance"
+  ],
+  "security": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "tests.test_security"
+  ],
+  "backend-graceful-shutdown": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "tests.test_journey.JourneyTests.test_graceful_shutdown_and_restart"
+  ]
+}
