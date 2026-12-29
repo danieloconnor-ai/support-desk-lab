@@ -8,6 +8,10 @@ A local support operations demonstration for customer-facing technology roles. R
 
 ![Support queue with prioritised fictional tickets](docs/support-queue.png)
 
+## Explore
+
+Open **Demo guide** in the app for a three-minute walkthrough. The queue supports urgent, open and waiting filters. Screenshots below show the local interface with fictional data.
+
 ## Start the demo
 
 Requires Python 3.10+ and no third-party Python packages.

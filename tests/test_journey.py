@@ -58,3 +58,10 @@ class JourneyTests(HTTPFixture, unittest.TestCase):
         self.assertIn('aria-current="page">Urgent', body)
         self.assertEqual(self.request("GET", "/?queue=unknown")[0], 400)
         self.assertIn("Invoice download fails", self.request("GET", "/?queue=waiting_customer")[1])
+
+    def test_demo_guide(self):
+        status, body, _ = self.request("GET", "/guide")
+        self.assertEqual(status, 200)
+        self.assertIn("Demo guide", body)
+        self.assertIn("no authentication", body)
+        self.assertIn('href="/?queue=urgent"', body)

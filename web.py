@@ -23,13 +23,20 @@ def label(value):
 
 
 def page(title, body, view="agent"):
+    queue_current = ' aria-current="page"' if title == "Support queue" else ""
+    guide_current = ' aria-current="page"' if title == "Demo guide" else ""
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{e(title)} | Support Desk Lab</title><link rel="stylesheet" href="/style.css"></head>
-    <body><a class="skip" href="#main">Skip to content</a>
-    <header><div class="bar"><a class="brand" href="/">Support Desk <span>Lab</span></a>
-    <span class="tag">Local simulation</span></div></header>
-    <main id="main">{body}</main><footer>Fictional data · Simulated views · Local demonstration only</footer></body></html>"""
+    <body class="sd-root"><a class="skip" href="#main">Skip to content</a>
+    <header><div class="bar"><a class="brand" href="/" aria-label="Support Desk Lab home">
+    <svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#307dd5"/>
+    <path d="M10 12h20v13H19l-5 4v-4h-4z" fill="none" stroke="white" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M15 17h10m-10 4h7" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+    <span class="brand-name">Support Desk <b>Lab</b><small>Service operations</small></span></a>
+    <nav class="top-nav" aria-label="Workspace navigation"><a href="/"{queue_current}>Queue</a>
+    <a href="/guide"{guide_current}>Demo guide</a></nav><span class="tag">Local simulation</span></div></header>
+    <main id="main">{body}</main><footer>Support Desk Lab · Fictional data · Simulated views</footer></body></html>"""
 
 
 def display_time(value):
@@ -88,14 +95,28 @@ def dashboard(store, queue="all"):
     create = form("/create", '<label>Customer name<input name="customer" maxlength="80" required></label>'
                   '<label>Subject<input name="subject" maxlength="120" required></label>' + area("body", "Description")
                   + hidden("submission", secrets.token_urlsafe(24)), "Create ticket")
-    return page("Support queue", f"""<div class="queue-intro"><div class="intro"><p class="eyebrow">Customer operations / Agent view</p>
-    <h1>Support queue</h1><p>Review incoming issues, manage escalations and keep customers informed.</p></div>
-    <a class="primary-link" href="#create-ticket">Create ticket</a></div>
+    return page("Support queue", f"""<div class="queue-intro"><div class="intro"><p class="hero-label">Customer operations / Agent view</p>
+    <h1>Support queue</h1><p>Prioritise incoming issues, manage escalations and keep customers informed.</p></div>
+    <a class="primary-link" href="#create-ticket">Create ticket <span aria-hidden="true">→</span></a></div>
     <section aria-label="Queue overview" class="metrics">{metrics}</section>
     <section><div class="queue-heading"><h2>Tickets</h2><span class="result-count">{len(visible)} shown</span></div>
     <nav class="filters" aria-label="Filter tickets">{tabs}</nav>
     <ul class="grid">{cards or '<li>No tickets match this filter.</li>'}</ul></section>
     <section class="panel" id="create-ticket"><h2>Create a fictional ticket</h2>{create}</section>""")
+
+
+def guide():
+    return page("Demo guide", """<div class="queue-intro"><div class="intro"><p class="hero-label">Portfolio walkthrough</p>
+    <h1>Demo guide</h1><p>Explore a fictional support workflow in three minutes.</p></div>
+    <a class="primary-link" href="/">Open queue <span aria-hidden="true">→</span></a></div>
+    <section class="panel guide"><h2>Walk through a ticket</h2><ol>
+    <li><strong>Prioritise.</strong> In the <a href="/?queue=urgent">urgent queue</a>, open Portal unavailable and explain the impact.</li>
+    <li><strong>Escalate.</strong> Change the escalation level with a reason. The history records the change.</li>
+    <li><strong>Communicate.</strong> Preview the customer view and compare its history with the agent view.</li>
+    <li><strong>Handle a conflict.</strong> Open a ticket in two tabs. Save a change in one, then submit the older form in the other.</li>
+    </ol></section><section class="panel guide"><h2>How it works</h2>
+    <p>Local HTTP forms call shared ticket rules. SQLite stores the ticket and its immutable history in one transaction.</p>
+    <p>Customer and agent views are simulated. This demo has no authentication or tenant access control.</p></section>""")
 
 
 def detail(store, tid, view):
@@ -172,6 +193,8 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path == "/style.css":
             self.send(200, CSS.read_text(), "text/css; charset=utf-8")
+        elif url.path == "/guide":
+            self.send(200, guide())
         elif url.path == "/":
             queue = parse_qs(url.query).get("queue", ["all"])[0]
             if queue not in ("all", "urgent", "open", "waiting_customer"):

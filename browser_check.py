@@ -137,7 +137,7 @@ def main():
             client.command("Page.enable")
             for width in (320, 390, 768, 1440):
                 client.command("Emulation.setDeviceMetricsOverride", dict(width=width, height=1000, deviceScaleFactor=1, mobile=False))
-                for route, heading in (("/", "Support queue"), ("/ticket/1", "Booking confirmation delayed"),
+                for route, heading in (("/", "Support queue"), ("/guide", "Demo guide"), ("/ticket/1", "Booking confirmation delayed"),
                                        ("/ticket/1?view=customer", "Booking confirmation delayed")):
                     client.command("Page.navigate", dict(url=base + route))
                     wait_for(lambda: client.evaluate("document.readyState === 'complete' && document.querySelector('h1')?.textContent === " + json.dumps(heading)), "page load")
@@ -149,6 +149,11 @@ def main():
                     })""")
                     assert audit["width"] <= audit["viewport"], (width, route, audit)
                     assert audit["headings"] == 1 and audit["unlabelled"] == 0 and audit["emptyButtons"] == 0, audit
+                    if width == 320:
+                        client.evaluate("document.documentElement.style.fontSize = '200%'")
+                        enlarged = client.evaluate("({width: document.documentElement.scrollWidth, viewport: innerWidth})")
+                        assert enlarged["width"] <= enlarged["viewport"], (route, enlarged)
+                        client.evaluate("document.documentElement.style.fontSize = ''")
                     if args.capture and width == 1440 and route in ("/", "/ticket/1"):
                         shot = client.command("Page.captureScreenshot", dict(format="png", captureBeyondViewport=False))
                         filename = "support-queue.png" if route == "/" else "ticket-workspace.png"
