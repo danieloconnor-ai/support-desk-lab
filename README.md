@@ -68,10 +68,10 @@ Escalation is a separate level from 0 to 2. Moving above level 0 raises a low or
 python3 -B -m unittest discover -v
 ```
 
-For the six-suite runner, if Test Agent is installed:
+Run the local CI checks with
 
 ```sh
-"$HOME/Desktop/Test Agent/test-agent" "$PWD" --report test-report.json
+python3 -B ci.py
 ```
 
 The optional browser check requires Chrome. Set `CHROME_BIN` to the Chrome executable if it differs from the macOS default.
