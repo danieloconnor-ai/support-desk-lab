@@ -66,23 +66,36 @@ def badge(value):
     return f'<span class="badge {e(value)}">{e(label(value))}</span>'
 
 
-def dashboard(store):
+def dashboard(store, queue="all"):
     tickets = sorted(store.list(), key=lambda t: (
         t["status"] in ("resolved", "closed"),
         -PRIORITIES.index(t["priority"]), t["id"]))
     counts = [(s, sum(t["status"] == s for t in tickets)) for s in ("new", "open", "waiting_customer", "resolved", "closed")]
     metrics = "".join(f'<div class="metric"><strong>{n}</strong><span>{e(label(s))}</span></div>' for s, n in counts)
+    filters = (("all", "All tickets"), ("urgent", "Urgent"), ("open", "Open"), ("waiting_customer", "Waiting"))
+    if queue == "urgent":
+        visible = [t for t in tickets if t["priority"] == "urgent" and t["status"] not in ("resolved", "closed")]
+    elif queue in ("open", "waiting_customer"):
+        visible = [t for t in tickets if t["status"] == queue]
+    else:
+        visible = tickets
+    tabs = "".join(f'<a class="filter" href="/?queue={key}"'
+                   + (' aria-current="page"' if queue == key else '')
+                   + f'>{name}</a>' for key, name in filters)
     cards = "".join(f"""<li class="card {e(t['priority'])}"><div class="eyebrow">TICKET #{t['id']:03d} · {e(t['customer'])}</div>
         <h3><a href="/ticket/{t['id']}">{e(t['subject'])}</a></h3>
-        <div class="badges">{badge(t['status'])}{badge(t['priority'])}</div></li>""" for t in tickets)
+        <div class="badges">{badge(t['status'])}{badge(t['priority'])}</div></li>""" for t in visible)
     create = form("/create", '<label>Customer name<input name="customer" maxlength="80" required></label>'
                   '<label>Subject<input name="subject" maxlength="120" required></label>' + area("body", "Description")
                   + hidden("submission", secrets.token_urlsafe(24)), "Create ticket")
-    return page("Support queue", f"""<div class="intro"><p class="eyebrow">Customer operations / Agent view</p>
+    return page("Support queue", f"""<div class="queue-intro"><div class="intro"><p class="eyebrow">Customer operations / Agent view</p>
     <h1>Support queue</h1><p>Review incoming issues, manage escalations and keep customers informed.</p></div>
+    <a class="primary-link" href="#create-ticket">Create ticket</a></div>
     <section aria-label="Queue overview" class="metrics">{metrics}</section>
-    <section><h2>Tickets</h2><ul class="grid">{cards or '<li>No tickets yet.</li>'}</ul></section>
-    <section class="panel"><h2>Create a fictional ticket</h2>{create}</section>""")
+    <section><div class="queue-heading"><h2>Tickets</h2><span class="result-count">{len(visible)} shown</span></div>
+    <nav class="filters" aria-label="Filter tickets">{tabs}</nav>
+    <ul class="grid">{cards or '<li>No tickets match this filter.</li>'}</ul></section>
+    <section class="panel" id="create-ticket"><h2>Create a fictional ticket</h2>{create}</section>""")
 
 
 def detail(store, tid, view):
@@ -160,7 +173,11 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/style.css":
             self.send(200, CSS.read_text(), "text/css; charset=utf-8")
         elif url.path == "/":
-            self.send(200, dashboard(self.server.store))
+            queue = parse_qs(url.query).get("queue", ["all"])[0]
+            if queue not in ("all", "urgent", "open", "waiting_customer"):
+                self.error_page(400, "Unknown queue filter")
+                return
+            self.send(200, dashboard(self.server.store, queue))
         elif url.path.startswith("/ticket/") and len(url.path[8:]) <= 10 and url.path[8:].isascii() and url.path[8:].isdigit():
             view = parse_qs(url.query).get("view", ["agent"])[0]
             if view not in ("agent", "customer"):

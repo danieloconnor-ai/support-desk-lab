@@ -49,3 +49,11 @@ footer { color: #455b73; font-size: .85rem; }
 .card.high { background: white; border-top-color: #986700; }
 h1, h3, .card { overflow-wrap: anywhere; }
 @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.queue-intro, .queue-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.queue-intro .intro { margin-bottom: 0; }
+.primary-link { background: #155684; color: white; padding: .65rem 1rem; border-radius: .45rem; font-weight: 650; text-decoration: none; }
+.result-count { color: #455b73; font-size: .9rem; }
+.filters { display: flex; flex-wrap: wrap; gap: .45rem; }
+.filter { display: inline-block; padding: .4rem .75rem; border: 1px solid #9aafc3; border-radius: 2rem; text-decoration: none; background: white; }
+.filter[aria-current="page"] { background: #17283c; border-color: #17283c; color: white; font-weight: 650; }

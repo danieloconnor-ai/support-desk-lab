@@ -49,3 +49,12 @@ class JourneyTests(HTTPFixture, unittest.TestCase):
             self.assertEqual(len(restarted.store.list()), 13)
         finally:
             restarted.server_close()
+
+    def test_queue_filters(self):
+        status, body, _ = self.request("GET", "/?queue=urgent")
+        self.assertEqual(status, 200)
+        self.assertIn("Portal unavailable", body)
+        self.assertNotIn("Invoice download fails", body)
+        self.assertIn('aria-current="page">Urgent', body)
+        self.assertEqual(self.request("GET", "/?queue=unknown")[0], 400)
+        self.assertIn("Invoice download fails", self.request("GET", "/?queue=waiting_customer")[1])

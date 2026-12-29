@@ -1,6 +1,10 @@
 # Support Desk Lab
 
-A local support operations demonstration for customer-facing technology roles. It shows how an agent can prioritise a queue, investigate a ticket, escalate an incident and communicate with a customer while preserving a durable history.
+A local support operations demonstration for customer-facing technology roles. Review a prioritised queue, investigate a ticket, escalate an incident and communicate with a customer while preserving a durable history.
+
+**Highlights** · Responsive queue filters · SQLite transactions · Conflict detection · Customer-safe history
+
+**Quick start** · `python3 -B web.py` · Open http://127.0.0.1:8765
 
 ![Support queue with prioritised fictional tickets](docs/support-queue.png)
 
@@ -16,7 +20,7 @@ Open http://127.0.0.1:8765. The first run creates `support-demo.sqlite3` with 12
 
 ## Three-minute walkthrough
 
-1. Open the urgent **Portal unavailable** ticket. Explain why the queue sorts active tickets by priority.
+1. Select **Urgent** in the queue, then open **Portal unavailable**. Explain why the queue sorts active tickets by priority.
 2. Add an internal note or change the escalation level. Explain who needs the information and why.
 3. Preview the customer view. Internal notes and escalation details are excluded from its history query.
 4. Add a customer reply in that view. Return to the agent view and inspect the history.
@@ -27,6 +31,14 @@ Open http://127.0.0.1:8765. The first run creates `support-demo.sqlite3` with 12
 ![Agent ticket workspace with history and actions](docs/ticket-workspace.png)
 
 ## Design
+
+```mermaid
+flowchart LR
+    A[Agent or simulated customer] --> B[Local HTTP interface]
+    B --> C[Ticket rules]
+    C --> D[SQLite transaction]
+    D --> E[Ticket and immutable history]
+```
 
 - `domain.py` defines allowed transitions and escalation rules.
 - `store.py` owns SQLite transactions, version checks, duplicate creation protection and append-only events.

@@ -2,14 +2,14 @@
 
 ## Scope
 
-Local fictional support demonstration. Source fingerprint `03ba2f1699e7b55ffa35bea4f434c3fee72f9516de2c89986f4c3ca84533d31f`.
+Local fictional support demonstration. Source fingerprint `1842f6164ac009714947c0322f4393859ef258f488b516af582895dc288fd71a`.
 
 The fingerprint is SHA-256 over each sorted relative path, NUL, file bytes and NUL. It covers root Python files, Python files in tests, style.css and test-agent.json. Documentation and screenshots are excluded.
 
 ## Results
 
 - PASS · Test Agent full run, all six suites. CI, unit, integration, end-to-end HTTP, performance and security passed. The discovered graceful-shutdown check also passed.
-- PASS · Python unittest discovery, 17 tests. The checks include all 25 status pairs, concurrent edits, duplicate creation, rollback on event failure, immutable history, privacy filtering and restart.
+- PASS · Python unittest discovery, 18 tests. The checks include all 25 status pairs, concurrent edits, duplicate creation, rollback on event failure, immutable history, privacy filtering, queue filtering and restart.
 - PASS · Chrome headless at 320, 390, 768 and 1440 CSS pixels. Queue, agent and customer pages had no horizontal overflow, unlabelled form controls or empty buttons. Tab moved focus off the document body.
 - PASS · Local security baseline reported zero findings. The OWASP/CWE source check passed. Dependency inspection identified no third-party application packages. The threat model contains hypotheses for review.
 - PASS · The local read performance test completed 100 queue reads within its 3-second budget. This is a local fixture measurement.
